@@ -1,0 +1,15 @@
+paths:
+  /healthz
+  /api/v1/meeting-notes/limits
+  /api/v1/meeting-notes/preprocess
+  /api/v1/meeting-notes/preprocess/upload
+
+components.schemas:
+  Body_preprocess_upload_api_v1_meeting_notes_preprocess_upload_post
+  HTTPValidationError
+  MeetingMeta
+  PreparedMeeting
+  PreprocessRequest
+  Segment
+  SpeakerEntry
+  ValidationError

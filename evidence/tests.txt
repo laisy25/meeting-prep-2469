@@ -1,0 +1,24 @@
+# 会后纪要预处理（S5-OPS-030）测试证据
+# 生成时间: 2026-12-06T02:59:03+08:00
+# 解释器: Python 3.14.0 (Windows-11-10.0.26300-SP0)
+# 命令: python -m pytest
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=4051495833
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2469
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 139 items
+
+tests\test_08_invariants.py .................                            [ 12%]
+tests\test_04_confidential.py ............                               [ 20%]
+tests\test_05_limits.py ..............                                   [ 30%]
+tests\test_03_segment.py ................                                [ 42%]
+tests\test_01_clean.py .......................                           [ 58%]
+tests\test_02_speakers.py ...................                            [ 72%]
+tests\test_07_samples.py ......................                          [ 88%]
+tests\test_06_api.py ................                                    [100%]
+
+============================= 139 passed in 1.56s =============================

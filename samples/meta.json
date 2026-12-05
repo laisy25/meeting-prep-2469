@@ -1,0 +1,26 @@
+{
+  "sample_a_standard.md": {
+    "title": "一期范围对齐会",
+    "meeting_type": "regular",
+    "speaker_format": "colon",
+    "has_marker": true,
+    "all_confidential": false,
+    "expected_speakers": ["林致远", "周可欣", "陈默"]
+  },
+  "sample_b_timestamp.md": {
+    "title": "二期招商工作台原型评审",
+    "meeting_type": "regular",
+    "speaker_format": "timestamp",
+    "has_marker": true,
+    "all_confidential": false,
+    "expected_speakers": ["林致远", "周可欣", "陈默"]
+  },
+  "sample_c_closed_door.md": {
+    "title": "核心团队闭门会",
+    "meeting_type": "闭门会",
+    "speaker_format": "colon",
+    "has_marker": false,
+    "all_confidential": true,
+    "expected_speakers": ["林致远", "周可欣", "陈默"]
+  }
+}

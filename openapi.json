@@ -1,0 +1,486 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "会后纪要预处理（S5-OPS-030）",
+    "description": "清洗、发言人代号化、分段编号、保密标记。代号表不进模型载荷。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meeting-notes/limits": {
+      "get": {
+        "summary": "Limits",
+        "operationId": "limits_api_v1_meeting_notes_limits_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Limits Api V1 Meeting Notes Limits Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meeting-notes/preprocess": {
+      "post": {
+        "summary": "Preprocess",
+        "operationId": "preprocess_api_v1_meeting_notes_preprocess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreprocessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreparedMeeting"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meeting-notes/preprocess/upload": {
+      "post": {
+        "summary": "Preprocess Upload",
+        "operationId": "preprocess_upload_api_v1_meeting_notes_preprocess_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preprocess_upload_api_v1_meeting_notes_preprocess_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreparedMeeting"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_preprocess_upload_api_v1_meeting_notes_preprocess_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "meeting_meta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preprocess_upload_api_v1_meeting_notes_preprocess_upload_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MeetingMeta": {
+        "properties": {
+          "meeting_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "meeting_type": {
+            "type": "string",
+            "title": "Meeting Type",
+            "default": "regular"
+          },
+          "known_speakers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known Speakers"
+          },
+          "speaker_aliases": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Speaker Aliases"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind",
+            "default": "text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MeetingMeta",
+        "description": "会议元信息：决定闭门会口径、白名单发言人、别名合并。"
+      },
+      "PreparedMeeting": {
+        "properties": {
+          "meeting_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "meeting_type": {
+            "type": "string",
+            "title": "Meeting Type",
+            "default": "regular"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind",
+            "default": "text"
+          },
+          "is_closed_door": {
+            "type": "boolean",
+            "title": "Is Closed Door",
+            "default": false
+          },
+          "max_segment_chars": {
+            "type": "integer",
+            "title": "Max Segment Chars",
+            "default": 1500
+          },
+          "input_chars": {
+            "type": "integer",
+            "title": "Input Chars",
+            "default": 0
+          },
+          "output_chars": {
+            "type": "integer",
+            "title": "Output Chars",
+            "default": 0
+          },
+          "prepared_text": {
+            "type": "string",
+            "title": "Prepared Text",
+            "default": ""
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "speaker_map": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Speaker Map"
+          },
+          "speaker_legend": {
+            "items": {
+              "$ref": "#/components/schemas/SpeakerEntry"
+            },
+            "type": "array",
+            "title": "Speaker Legend"
+          },
+          "confidential_segment_count": {
+            "type": "integer",
+            "title": "Confidential Segment Count",
+            "default": 0
+          },
+          "speaker_count": {
+            "type": "integer",
+            "title": "Speaker Count",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PreparedMeeting",
+        "description": "MeetingTextPreprocessor.run() 的返回值。"
+      },
+      "PreprocessRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "meeting_meta": {
+            "$ref": "#/components/schemas/MeetingMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "PreprocessRequest"
+      },
+      "Segment": {
+        "properties": {
+          "seg_id": {
+            "type": "string",
+            "title": "Seg Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "char_start": {
+            "type": "integer",
+            "title": "Char Start"
+          },
+          "char_end": {
+            "type": "integer",
+            "title": "Char End"
+          },
+          "char_count": {
+            "type": "integer",
+            "title": "Char Count"
+          },
+          "confidential": {
+            "type": "boolean",
+            "title": "Confidential",
+            "default": false
+          },
+          "confidential_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidential Reason"
+          },
+          "speakers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Speakers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seg_id",
+          "text",
+          "char_start",
+          "char_end",
+          "char_count"
+        ],
+        "title": "Segment",
+        "description": "一个编号段落；text 恒等于 prepared_text[char_start:char_end]。"
+      },
+      "SpeakerEntry": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "first_char_start": {
+            "type": "integer",
+            "title": "First Char Start",
+            "default": 0
+          },
+          "header_count": {
+            "type": "integer",
+            "title": "Header Count",
+            "default": 0
+          },
+          "occurrence_count": {
+            "type": "integer",
+            "title": "Occurrence Count",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "SpeakerEntry",
+        "description": "代号 -> 真实姓名。只存在于快照与导出环节，不进入模型请求。"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
