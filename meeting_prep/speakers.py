@@ -42,6 +42,16 @@ _STOPWORDS = frozenset(
     }
 )
 
+# 以这些词开头的「XX一：」「第X项：」是编号小标题，不是人
+_STRUCTURAL_PREFIXES = (
+    "议题", "主题", "时间", "地点", "参会", "列席", "会议", "记录", "主持", "议程", "摘要",
+    "总结", "下一", "问题", "建议", "背景", "目标", "范围", "交付", "验收", "预算", "报价",
+    "依赖", "附录", "参考", "注意", "事项", "行动", "待办", "风险", "日期", "标题", "目录",
+    "正文", "内容", "附件", "补充", "备注", "说明", "结论", "决定", "决议", "提示", "第",
+)
+# 以这些字结尾的多半是编号/条目，不是人（数字留给人名，如「陈一」）
+_STRUCTURAL_SUFFIXES = "项条点步议题型章节号卷列表单"
+
 # 代号必须能被单独识别：S1 不能被 S10、S1a 命中
 CODE_PATTERN = re.compile(r"(?<![A-Za-z0-9_])S\d+(?![0-9])")
 
@@ -108,6 +118,10 @@ def _is_name(name: str) -> bool:
         return False
     if name.endswith("：") or name.endswith(":"):
         return False
+    if name.startswith(_STRUCTURAL_PREFIXES):
+        return False
+    if name[-1] in _STRUCTURAL_SUFFIXES:
+        return False
     if not any(ch.isalpha() for ch in name):
         return False
     return True
@@ -117,8 +131,17 @@ def build_speaker_table(
     lines: list[str],
     known_speakers: list[str] | None = None,
     aliases: dict[str, str] | None = None,
+    detection: str = "always",
 ) -> SpeakerTable:
-    """两遍扫描：先统计候选，再按置信规则决定谁进代号表。"""
+    """识别发言人并发表代号。
+
+    detection="always"（默认）：凡是符合两种行首格式、且不是停用词/编号小标题的，
+    一律代号化。验收 1 要求「分段文本不再出现发言人姓名」，宁可多标一个抬头，
+    也不能让只出现一次的姓名漏出去。
+
+    detection="strict"：再叠一层置信规则（行首 ≥2 次、全文提及 ≥2 次、带职位、
+    带时间戳或声明在白名单），只适合确认「抬头上限可靠」的转写稿。
+    """
     known = {n.strip() for n in (known_speakers or []) if n.strip()}
     aliases = {k.strip(): v.strip() for k, v in (aliases or {}).items() if k.strip() and v.strip()}
     for canonical in list(known):
@@ -140,7 +163,7 @@ def build_speaker_table(
         if header.role and not info["role"]:
             info["role"] = header.role
 
-    # 全文提及次数：只在行首出现一次、正文里又被反复点名的人，同样算发言人
+    # 全文提及次数：strict 模式下用来判断「一次抬头、正文反复点名」的人
     joined = "\n".join(lines)
     for name, info in candidates.items():
         info["mentions"] = len(re.findall(re.escape(name), joined))
@@ -148,10 +171,13 @@ def build_speaker_table(
     def canonical_of(name: str) -> str:
         return aliases.get(name, name)
 
+    strict = detection == "strict"
     accepted: set[str] = set()
     for name, info in candidates.items():
         canon = canonical_of(name)
-        if (
+        if not strict:
+            accepted.add(name)
+        elif (
             info["count"] >= 2
             or info["mentions"] >= 2
             or canon in known

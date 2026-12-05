@@ -5,14 +5,14 @@
 `.txt / .md / .docx` 纪要清洗、发言人代号化、分段编号、标注保密段，产出可直接入队的分段结果。
 语音转写不在本单范围，只处理文本。
 
-实测：**139 passed**（`evidence/tests.txt`，Python 3.14 / pytest 9.2 / FastAPI 0.141），
+实测：**142 passed**（`evidence/tests.txt`，Python 3.14 / pytest 9.2 / FastAPI 0.141），
 无需数据库、无需 Docker、无需外网。
 
 ## 快速开始
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest                    # 139 passed
+python -m pytest                    # 142 passed
 python scripts/smoke.py             # 三份虚构样本端到端打印
 uvicorn meeting_prep.main:app --port 8080
 ```
@@ -44,7 +44,7 @@ meeting_prep/
   preprocessor.py   流水线主类 MeetingTextPreprocessor
   main.py           FastAPI 路由与 413/415/422 映射
 samples/            三份虚构纪要（两种发言人格式 + 不公开标记 + 闭门会）
-tests/              8 个用例文件，139 条用例
+tests/              8 个用例文件，142 条用例
 scripts/            smoke.py（演示）、collect_evidence.py（重生成证据）
 evidence/           tests.txt、smoke.txt、openapi.json
 ```
@@ -77,9 +77,15 @@ evidence/           tests.txt、smoke.txt、openapi.json
 | `发言人姓名：` | `林致远：各位好`、`林致远（主持人）：开始` | 全角/半角冒号均可，括号内职位会被保留 |
 | `姓名 时间戳` | `周可欣 00:00:12 我先说`、`陈默 [00:01:05] 我补充` | 时间戳 `HH:MM`、`HH:MM:SS`，可带 `[]`/`【】` |
 
-**置信规则（防误判）**：候选人必须满足其一才进代号表 —— 行首出现 ≥2 次、全文提及 ≥2 次、
-带（职位）、带时间戳、或声明在 `known_speakers` 白名单。一次性出现的 `议题：`、`备注：`
-这类小标题因此不会被当成人名；结构小标题另有一张停用词表兜底（`备注/议题/时间/地点/参会/记录/结论/下一步/…`）。
+**零漏名优先（默认 `speaker_detection="always"`）**：凡是符合两种行首格式、且不是停用词或编号小标题的，
+一律代号化。验收要求「分段文本不再出现发言人姓名」，宁可多标一个抬头，也不能让只出现一次的姓名漏出去。
+
+**防误判靠结构规则，不靠减少代号化**：停用词表（`备注/议题/时间/地点/参会/记录/结论/下一步/…`）
+挡住非人名词；`议题一：`、`第四项：` 这类编号小标题再按「结构前缀 + 结构后缀」排除
+（`speakers.py` 的 `_STRUCTURAL_PREFIXES` / `_STRUCTURAL_SUFFIXES`）。
+
+**可选 strict 模式**：`speaker_detection="strict"` 会再叠一层置信规则（行首 ≥2 次、全文提及 ≥2 次、
+带职位、带时间戳、或声明在 `known_speakers` 白名单），只适合抬头非常干净的转写稿。
 
 **代号化范围**：不只是行首。姓名在正文里被提到（`周可欣提到的表格导入`、`参会：林致远（产品）`）也一并替换，
 所以分段文本与 `prepared_text` 零姓名。代号按首次出现顺序分配 `S1、S2……`，跨全篇唯一。
@@ -155,13 +161,13 @@ evidence/           tests.txt、smoke.txt、openapi.json
 ## 测试
 
 ```bash
-python -m pytest                 # 139 passed
+python -m pytest                 # 142 passed
 python -m pytest tests/test_04_confidential.py -v
 python scripts/smoke.py
 python scripts/collect_evidence.py   # 重生成 evidence/
 ```
 
-用例覆盖：清洗 23 例、发言人 19 例、分段 16 例、保密 12 例、限额 14 例、HTTP 16 例、样本 22 例、不变量 17 例。
+用例覆盖：清洗 23 例、发言人 22 例、分段 16 例、保密 12 例、限额 14 例、HTTP 16 例、样本 22 例、不变量 17 例。
 
 ## 不含
 

@@ -21,6 +21,7 @@ class MeetingMeta(BaseModel):
     meeting_id: str | None = None
     title: str | None = None
     meeting_type: str = "regular"
+    speaker_detection: str = "always"
     known_speakers: list[str] = Field(default_factory=list)
     speaker_aliases: dict[str, str] = Field(default_factory=dict)
     source_kind: str = "text"
@@ -29,6 +30,14 @@ class MeetingMeta(BaseModel):
     @classmethod
     def _normalize_type(cls, value: str) -> str:
         return (value or "regular").strip().lower()
+
+    @field_validator("speaker_detection")
+    @classmethod
+    def _normalize_detection(cls, value: str) -> str:
+        detection = (value or "always").strip().lower()
+        if detection not in {"always", "strict"}:
+            raise ValueError("speaker_detection 只能是 always（默认，零漏名）或 strict（叠加置信规则）")
+        return detection
 
     def is_closed_door(self) -> bool:
         return self.meeting_type in CLOSED_DOOR_TYPES

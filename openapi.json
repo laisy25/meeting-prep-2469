@@ -192,6 +192,11 @@
             "title": "Meeting Type",
             "default": "regular"
           },
+          "speaker_detection": {
+            "type": "string",
+            "title": "Speaker Detection",
+            "default": "always"
+          },
           "known_speakers": {
             "items": {
               "type": "string"

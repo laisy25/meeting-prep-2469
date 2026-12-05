@@ -41,7 +41,12 @@ class MeetingTextPreprocessor:
         cleaned = clean_text(text)
         lines = cleaned.split("\n")
 
-        table = build_speaker_table(lines, meta.known_speakers, meta.speaker_aliases)
+        table = build_speaker_table(
+            lines,
+            meta.known_speakers,
+            meta.speaker_aliases,
+            detection=meta.speaker_detection,
+        )
         coded_lines, _ = code_names(lines, table)
         coded = "\n".join(coded_lines)
 

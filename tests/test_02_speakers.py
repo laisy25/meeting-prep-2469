@@ -71,16 +71,34 @@ def test_stopword_header_is_not_speaker():
     assert parse_header("参会人员：林致远、周可欣") is None
 
 
-def test_single_unconfident_header_kept_as_text():
+def test_single_header_is_coded_by_default():
     result = PROCESSOR.run("林致远：只出现一次的抬头")
+    assert result.speaker_map == {"林致远": "S1"}
+    assert "林致远" not in result.prepared_text
+
+
+def test_structural_headings_are_not_speakers():
+    text = (
+        "议题一：会员数据中台\n议题一：会员数据中台\n"
+        "备注：内部可见\n备注：内部可见\n"
+        "第四项：线索池\n第四项：线索池"
+    )
+    result = PROCESSOR.run(text)
     assert result.speaker_map == {}
-    assert "林致远：只出现一次的抬头" in result.prepared_text
+    assert "议题一：" in result.prepared_text
+
+
+def test_strict_mode_requires_repetition():
+    single = PROCESSOR.run("林致远：只出现一次", {"speaker_detection": "strict"})
+    assert single.speaker_map == {}
+    repeated = PROCESSOR.run("林致远：甲\n林致远：乙", {"speaker_detection": "strict"})
+    assert repeated.speaker_map == {"林致远": "S1"}
 
 
 def test_declared_speaker_accepted_with_single_header():
     result = PROCESSOR.run(
         "林致远：只出现一次，但已在白名单",
-        {"known_speakers": ["林致远"]},
+        {"known_speakers": ["林致远"], "speaker_detection": "strict"},
     )
     assert result.speaker_map == {"林致远": "S1"}
     assert "林致远" not in result.prepared_text
@@ -158,3 +176,12 @@ def test_meeting_meta_rejects_unknown_field():
 
     with pytest.raises(Exception):
         MeetingMeta(unknown_field=1)
+
+
+def test_meeting_meta_speaker_detection_validation():
+    import pytest
+
+    assert MeetingMeta().speaker_detection == "always"
+    assert MeetingMeta(speaker_detection="STRICT").speaker_detection == "strict"
+    with pytest.raises(Exception):
+        MeetingMeta(speaker_detection="maybe")
