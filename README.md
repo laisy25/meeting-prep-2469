@@ -161,7 +161,7 @@ python scripts/smoke.py
 python scripts/collect_evidence.py   # 重生成 evidence/
 ```
 
-用例覆盖：清洗 23 条、发言人 21 条、分段 17 条、保密 13 条、限额 14 条、HTTP 16 条、样本 22 条、不变量 13 条。
+用例覆盖：清洗 23 例、发言人 19 例、分段 16 例、保密 12 例、限额 14 例、HTTP 16 例、样本 22 例、不变量 17 例。
 
 ## 不含
 
